@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50;
+  }
+  svg {
+    display: inline-block;
+    vertical-align: middle;
+  }
+}
+
+@layer components {
+  .task-card {
+    @apply bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow duration-200;
+  }
+  .btn-primary {
+    @apply px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium;
+  }
+  .btn-secondary {
+    @apply px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-medium;
+  }
+}
