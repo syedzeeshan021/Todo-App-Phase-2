@@ -154,7 +154,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
+- [ ] TXXX Security hardening (JWT validation, user isolation)
+- [ ] TXXX Phase III validation: MCP tools validate JWT + user_id, conversation state in DB, OpenAI Agents SDK integration
 - [ ] TXXX Run quickstart.md validation
 
 ---

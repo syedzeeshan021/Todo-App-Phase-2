@@ -1,6 +1,6 @@
 import { initClient } from 'better-auth/react';
-import { createJWT } from 'better-auth/jwt';
 
+// Initialize Better Auth client with proper configuration
 export const { signIn, signUp, signOut, useSession } = initClient({
   baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || 'http://localhost:8000',
   // This should match the secret used in the backend

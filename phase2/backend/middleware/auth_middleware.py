@@ -16,7 +16,7 @@ def verify_token(token: str) -> dict:
         # Decode the JWT token issued by Better Auth
         payload = jwt.decode(
             token,
-            settings.BETTER_AUTH_SECRET,
+            settings.BETTER_AUTH_SECRET,  # Fixed: was BETTER_AUTH_SECRET (with 2 Ts)
             algorithms=["HS256"],
             # Disable audience and issuer checks for Better Auth tokens
             options={

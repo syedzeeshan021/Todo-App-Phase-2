@@ -1,30 +1,31 @@
-# Implementation Plan: Todo Full-Stack Web Application
+# Implementation Plan: [FEATURE]
 
-**Branch**: `001-todo-fullstack-web` | **Date**: 2026-02-08 | **Spec**: specs/001-todo-fullstack-web/spec.md
+**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 **Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
 **Note**: This template is filled in by the `/sp.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
-Transform the Phase I in-memory Python console todo app into a modern, multi-user web application with persistent storage, RESTful APIs, responsive frontend, and JWT-based authentication. The implementation will follow a monorepo structure with separate frontend (Next.js) and backend (FastAPI) applications, using Neon Serverless PostgreSQL for data persistence and Better Auth for user authentication.
+[Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
 
-**Language/Version**: Python 3.13+, TypeScript, Next.js 16+
-**Primary Dependencies**: FastAPI, SQLModel, Better Auth, Tailwind CSS, Neon Serverless PostgreSQL
-**Storage**: Neon Serverless PostgreSQL with SQLModel ORM
-**Testing**: pytest for backend, Jest/React Testing Library for frontend
-**Target Platform**: Web application (deployable to Vercel for frontend, self-hosted for backend)
-**Project Type**: Web application (frontend + backend)
-**Performance Goals**: 
-- Authentication endpoints: < 500ms response time
-- Task CRUD operations: < 200ms response time
-- Task listing with filters: < 300ms response time
-- Support 100 concurrent users
+<!--
+  ACTION REQUIRED: Replace the content in this section with the technical details
+  for the project. The structure here is presented in advisory capacity to guide
+  the iteration process.
+-->
 
-**Constraints**: <200ms p95 response time for basic CRUD, JWT tokens with 7-day expiration, user isolation enforced
-**Scale/Scope**: Multi-user support with individual task ownership, 1000+ tasks per user
+**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
+**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
 
@@ -38,13 +39,14 @@ Transform the Phase I in-memory Python console todo app into a modern, multi-use
 - ✅ Error Handling and Resilience: Proper error responses (401, 404) and graceful degradation
 - ✅ Tech Stack Constraints: Using Next.js 16+, FastAPI, SQLModel, Neon PostgreSQL, Better Auth
 - ✅ Architecture Values: Loose coupling between frontend and backend via REST API
+- ✅ Phase III Constraints: MCP tools validate JWT + user_id, conversation state in DB, OpenAI Agents SDK for intent → tool routing
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/001-todo-fullstack-web/
+specs/[###-feature]/
 ├── plan.md              # This file (/sp.plan command output)
 ├── research.md          # Phase 0 output (/sp.plan command)
 ├── data-model.md        # Phase 1 output (/sp.plan command)
@@ -54,40 +56,51 @@ specs/001-todo-fullstack-web/
 ```
 
 ### Source Code (repository root)
+<!--
+  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
+  for this feature. Delete unused options and expand the chosen structure with
+  real paths (e.g., apps/admin, packages/something). The delivered plan must
+  not include Option labels.
+-->
 
 ```text
-phase2/
-├── frontend/                 # Next.js app
-│   ├── app/                  # Pages and layouts (App Router)
-│   ├── components/           # Reusable UI components
-│   ├── lib/                  # API client (e.g., api.ts)
-│   ├── public/               # Static assets
-│   ├── styles/               # Global styles
-│   ├── .env.example          # Environment variables example
-│   ├── next.config.js        # Next.js configuration
-│   ├── package.json          # Dependencies
-│   ├── tsconfig.json         # TypeScript configuration
-│   └── tailwind.config.js    # Tailwind CSS configuration
-└── backend/                  # FastAPI app
-    ├── main.py               # Entry point
-    ├── models.py             # SQLModel models
-    ├── routes/               # API handlers
-    │   ├── auth.py           # Authentication endpoints
-    │   ├── tasks.py          # Task CRUD endpoints
-    │   └── users.py          # User endpoints
-    ├── middleware/           # Authentication middleware
-    │   └── auth_middleware.py
-    ├── db.py                 # DB connection and session management
-    ├── config.py             # Configuration settings
-    ├── .env.example          # Environment variables example
-    ├── requirements.txt      # Python dependencies
-    └── tests/                # Backend tests
-        ├── conftest.py       # Test configuration
-        ├── test_auth.py      # Authentication tests
-        └── test_tasks.py     # Task functionality tests
+# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
+src/
+├── models/
+├── services/
+├── cli/
+└── lib/
+
+tests/
+├── contract/
+├── integration/
+└── unit/
+
+# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+backend/
+├── src/
+│   ├── models/
+│   ├── services/
+│   └── api/
+└── tests/
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── services/
+└── tests/
+
+# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
+api/
+└── [same as backend above]
+
+ios/ or android/
+└── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
-**Structure Decision**: Selected the web application structure with separate frontend and backend to maintain loose coupling as per the constitution. The monorepo approach allows for cross-phase evolution while keeping the applications independent.
+**Structure Decision**: [Document the selected structure and reference the real
+directories captured above]
 
 ## Complexity Tracking
 
@@ -97,45 +110,3 @@ phase2/
 |-----------|------------|-------------------------------------|
 | [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
 | [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
-
-## Implementation Phases
-
-### Phase 0: Research & Discovery
-- Research JWT token handling with Better Auth in Next.js and FastAPI
-- Investigate best practices for user isolation in multi-tenant applications
-- Explore efficient querying patterns with SQLModel to avoid N+1 issues
-- Determine optimal session management and token refresh strategies
-
-### Phase 1: Foundation & Data Layer
-- Set up the monorepo structure with phase2/frontend and phase2/backend
-- Configure database connection with Neon Serverless PostgreSQL
-- Implement User and Task models with proper relationships and constraints
-- Create authentication middleware for token verification
-- Establish API contracts for all required endpoints
-
-### Phase 2: Backend API Development
-- Implement authentication endpoints (signup, signin, logout)
-- Develop task CRUD operations with user isolation
-- Create proper error handling and validation
-- Implement filtering and sorting for task lists
-- Add comprehensive API documentation
-
-### Phase 3: Frontend Development
-- Create responsive UI components for task management
-- Implement authentication flows (signup/login forms)
-- Develop task list, creation, and editing interfaces
-- Integrate with backend API using proper error handling
-- Ensure accessibility and responsive design
-
-### Phase 4: Integration & Testing
-- Connect frontend to backend API
-- Implement comprehensive error handling and user feedback
-- Conduct integration testing
-- Perform security validation (user isolation, authentication)
-- Optimize performance to meet <200ms response time goal
-
-### Phase 5: Validation & Deployment Preparation
-- Validate all acceptance criteria from the specification
-- Prepare for deployment to Vercel (frontend) and self-hosted backend
-- Create comprehensive quickstart guide
-- Document any architectural decisions made during implementation

@@ -113,3 +113,5 @@
 - **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-005**: [Security metric, e.g., "All API endpoints properly validate JWT tokens and enforce user isolation"]
+- **SC-006**: [Phase III metric, e.g., "MCP tools validate JWT + user_id, conversation state persisted in DB, OpenAI Agents SDK routes intents to appropriate tools"]

@@ -5,6 +5,7 @@ from db import engine
 import routes.auth as auth
 import routes.tasks as tasks
 import routes.users as users
+import routes.chat as chat
 import os
 import uvicorn
 
@@ -31,6 +32,7 @@ def on_startup():
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(tasks.router, prefix="/api/users", tags=["tasks"])
 app.include_router(users.router, prefix="/api/users", tags=["users"])
+app.include_router(chat.router, prefix="/api", tags=["chat"])
 
 @app.get("/")
 def read_root():

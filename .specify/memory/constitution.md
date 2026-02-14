@@ -1,17 +1,22 @@
 <!-- SYNC IMPACT REPORT
-Version change: 1.0.0 → 1.0.0 (initial creation)
-Modified principles: None (new constitution)
-Added sections: All sections (initial creation)
+Version change: 1.0.0 → 1.1.0 (Phase III addition)
+Modified principles: None
+Added sections: Phase III constraints section
 Removed sections: None
-Templates requiring updates: 
+Templates requiring updates:
 - ✅ .specify/templates/plan-template.md - Updated to align with new principles
-- ✅ .specify/templates/spec-template.md - Updated to align with new principles  
+- ✅ .specify/templates/spec-template.md - Updated to align with new principles
 - ✅ .specify/templates/tasks-template.md - Updated to align with new principles
 - ⚠️  README.md - Requires manual update to reference new constitution
-Follow-up TODOs: None
+- ⚠️  .specify/templates/commands/constitution.md - Requires update for Phase III constraints
+Follow-up TODOs: 
+- Update Phase III documentation to reflect new constraints
+- Ensure all MCP tools validate JWT + user_id
+- Implement conversation state persistence in DB
+- Integrate OpenAI Agents SDK for intent → tool routing
 -->
 
-# Hackathon II: Todo Full-Stack Web Application (Phase II) Constitution
+# Hackathon II: Todo Full-Stack Web Application (Phase II → Phase III) Constitution
 
 ## Core Principles
 
@@ -32,6 +37,17 @@ Frontend must be responsive (mobile-first) and follow WCAG 2.1 guidelines (e.g.,
 
 ### Error Handling and Resilience
 Graceful degradation: Handle database failures, invalid inputs, and network errors with user-friendly messages. Logging: Use structured logging (e.g., FastAPI's built-in) for all operations.
+
+## Phase III: AI Chatbot & MCP Integration Constraints
+
+### MCP Tools Security
+All MCP (Model Context Protocol) tools MUST validate JWT tokens and verify user_id ownership before processing requests. This ensures that users can only access their own data through AI interactions, maintaining the same security model as the web interface.
+
+### Conversation State Persistence
+AI chatbot conversations MUST be persisted in the database with proper user association. Each conversation and message should be linked to the authenticated user to maintain continuity and data ownership.
+
+### Intent Recognition and Tool Routing
+The system MUST use OpenAI Agents SDK for intent recognition and routing user requests to appropriate MCP tools. This ensures consistent and intelligent handling of user commands through the AI interface.
 
 ## Tech Stack Constraints
 
@@ -149,4 +165,4 @@ The project simulates real-world software evolution, emphasizing iterative build
 
 Amendment Procedure: Changes to this constitution require explicit approval from project stakeholders and must be documented with clear rationale. Versioning follows semantic versioning principles (MAJOR.MINOR.PATCH). Compliance reviews will be conducted regularly to ensure all implementations adhere to these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2026-02-08 | **Last Amended**: 2026-02-08
+**Version**: 1.1.0 | **Ratified**: 2026-02-08 | **Last Amended**: 2026-02-14

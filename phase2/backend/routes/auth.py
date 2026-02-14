@@ -10,6 +10,9 @@ from config import settings
 from typing import Optional
 import uuid
 
+# Import password reset service
+from services.password_reset_service import request_password_reset, reset_user_password
+
 router = APIRouter()
 
 # Pydantic models for API
@@ -41,6 +44,13 @@ class UserResponse(BaseModel):
     name: Optional[str] = None
     created_at: datetime
 
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
 # Note: The actual signup/signin endpoints will be handled by Better Auth
 # These are kept for compatibility but won't be used when Better Auth is properly integrated
 @router.post("/signup", response_model=UserResponse)
@@ -64,7 +74,7 @@ def signup(user_data: UserCreate, session: Session = Depends(get_session)):
     session.commit()
     session.refresh(user)
 
-    return UserResponse(
+    return UserRead(
         id=user.id,
         email=user.email,
         name=user.name,
@@ -114,3 +124,47 @@ def verify_token_endpoint(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "name": current_user.name
     }
+
+
+# Forgot Password endpoint
+@router.post("/forgot-password")
+def forgot_password(request: ForgotPasswordRequest, session: Session = Depends(get_session)):
+    """
+    Handle forgot password request
+    Generates a reset token and sends it to the user's email
+    """
+    try:
+        # Call the password reset service
+        success = request_password_reset(request.email, session)
+        
+        # For security, we return success regardless of whether the email exists
+        return {"message": "If an account with this email exists, a password reset link has been sent."}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing password reset request: {str(e)}")
+
+
+# Reset Password endpoint
+@router.post("/reset-password")
+def reset_password(request: ResetPasswordRequest, session: Session = Depends(get_session)):
+    """
+    Reset user password using the provided token
+    """
+    try:
+        # Validate password strength
+        if len(request.new_password) < 8:
+            raise HTTPException(status_code=400, detail="Password must be at least 8 characters long")
+        
+        # Attempt to reset the password
+        success = reset_user_password(request.token, request.new_password, session)
+        
+        if not success:
+            raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+        
+        return {"message": "Password has been reset successfully"}
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except HTTPException:
+        # Re-raise HTTP exceptions as they are
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error resetting password: {str(e)}")
