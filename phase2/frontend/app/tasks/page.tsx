@@ -1,10 +1,14 @@
+/**
+ * Tasks List Page - View and manage all tasks
+ * [Task]: T050 [From]: specs/001-spec-refinement/tasks.md §Phase 5
+ */
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Navbar from '../../components/Navbar';
-import { useSession } from '../../lib/better-auth-client';
-import { useApi } from '../../hooks/useApi';
+import Navbar from '@/components/Navbar';
+import { useApi } from '@/hooks/useApi';
 
 interface Task {
   id: string;
@@ -23,22 +27,22 @@ export default function TaskListPage() {
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
   const [sortBy, setSortBy] = useState<'created' | 'title'>('created');
   const [searchTerm, setSearchTerm] = useState('');
-  
-  const { data: session, isLoading: sessionLoading } = useSession();
+
+  const userId = typeof window !== 'undefined' ? localStorage.getItem('user_id') : null;
   const { apiCall } = useApi();
 
   useEffect(() => {
-    if (session?.user?.id) {
+    if (userId) {
       fetchTasks();
     }
-  }, [filter, sortBy, session]);
+  }, [filter, sortBy, userId]);
 
   const fetchTasks = async () => {
-    if (!session?.user?.id) return;
-    
+    if (!userId) return;
+
     try {
       setLoading(true);
-      const response: any = await apiCall(`/api/users/${session.user.id}/tasks`, {
+      const response: any = await apiCall(`/api/users/${userId}/tasks`, {
         params: { status: filter, sort: sortBy }
       });
       setTasks(response.tasks);
@@ -50,10 +54,10 @@ export default function TaskListPage() {
   };
 
   const toggleTaskCompletion = async (taskId: string, currentStatus: boolean) => {
-    if (!session?.user?.id) return;
-    
+    if (!userId) return;
+
     try {
-      await apiCall(`/api/users/${session.user.id}/tasks/${taskId}/complete`, {
+      await apiCall(`/api/users/${userId}/tasks/${taskId}/complete`, {
         method: 'PATCH',
         body: { completed: !currentStatus }
       });
@@ -67,10 +71,10 @@ export default function TaskListPage() {
 
   const deleteTask = async (taskId: string) => {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
-    if (!session?.user?.id) return;
-    
+    if (!userId) return;
+
     try {
-      await apiCall(`/api/users/${session.user.id}/tasks/${taskId}`, {
+      await apiCall(`/api/users/${userId}/tasks/${taskId}`, {
         method: 'DELETE'
       });
       setTasks(tasks.filter(task => task.id !== taskId));
@@ -84,24 +88,26 @@ export default function TaskListPage() {
     (task.description && task.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  if (loading || sessionLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium animate-pulse">
+            Loading tasks...
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!session) {
+  if (!userId) {
     return (
-      <div className="min-h-screen bg-gray-50 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Please sign in to access your tasks</h2>
-            <Link 
-              href="/signin" 
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-            >
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 py-12">
+        <div className="max-w-md mx-auto px-4 text-center">
+          <div className="glass-card p-12">
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">Sign in to access your tasks</h2>
+            <p className="text-gray-600 mb-6">Manage your tasks and boost productivity</p>
+            <Link href="/signin" className="btn-primary inline-flex">
               Sign In
             </Link>
           </div>
@@ -111,116 +117,143 @@ export default function TaskListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
       <Navbar />
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-16 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">My Tasks</h1>
-              <p className="mt-1 text-sm text-gray-500">{filteredTasks.length} tasks</p>
+              <p className="mt-1 text-sm text-gray-500">
+                <span className="font-semibold text-gray-900">{filteredTasks.length}</span> tasks
+                {filter !== 'all' && (
+                  <span className="ml-2 badge-indigo capitalize">{filter}</span>
+                )}
+              </p>
             </div>
-            <Link href="/tasks/new" className="btn-primary flex items-center space-x-2">
-              <svg className="w-5 h-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add Task</span>
+            <Link href="/tasks/new" className="btn-primary">
+              + Add Task
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Error message */}
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-sm text-red-800">{error}</p>
+          <div className="mb-6 bg-red-50 border border-red-100 rounded-xl p-4">
+            <p className="text-sm font-medium text-red-900">Error</p>
+            <p className="text-sm text-red-700 mt-1">{error}</p>
           </div>
         )}
 
-        <div className="mb-6 flex flex-col sm:flex-row gap-4">
+        {/* Search and Filters */}
+        <div className="mb-8 flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <div className="relative">
-              <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search tasks..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
-            </div>
+            <input
+              type="text"
+              placeholder="Search tasks..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input-premium"
+            />
           </div>
           <div className="flex gap-2">
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value as any)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="input-premium w-auto"
             >
-              <option value="all">All</option>
+              <option value="all">All Tasks</option>
               <option value="pending">Active</option>
               <option value="completed">Completed</option>
             </select>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="input-premium w-auto"
             >
-              <option value="created">Date</option>
-              <option value="title">Title</option>
+              <option value="created">By Date</option>
+              <option value="title">By Title</option>
             </select>
           </div>
         </div>
 
+        {/* Tasks List */}
         {filteredTasks.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
-            <svg className="mx-auto h-16 w-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">No tasks found</h3>
-            <p className="mt-2 text-sm text-gray-500">Get started by creating your first task.</p>
-            <Link href="/tasks/new" className="mt-6 inline-flex items-center btn-primary">
-              <svg className="w-5 h-5 mr-2" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-              </svg>
-              Create Task
+          <div className="glass-card p-16 text-center">
+            <h3 className="text-xl font-bold text-gray-900 mb-2">No tasks found</h3>
+            <p className="text-gray-600 mb-8 max-w-sm mx-auto">
+              {searchTerm
+                ? `No tasks match "${searchTerm}". Try a different search term.`
+                : 'Get started by creating your first task!'}
+            </p>
+            <Link href="/tasks/new" className="btn-primary inline-flex">
+              + Create Your First Task
             </Link>
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredTasks.map((task) => (
-              <div key={task.id} className="task-card p-4 flex items-start gap-4">
+            {filteredTasks.map((task, index) => (
+              <div
+                key={task.id}
+                className="group task-card p-5 flex items-start gap-4 animate-fade-in-up"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
                 <input
                   type="checkbox"
                   checked={task.completed}
                   onChange={() => toggleTaskCompletion(task.id, task.completed)}
-                  className="mt-1 w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer"
+                  className="mt-1 w-5 h-5 text-indigo-600 rounded-lg border-gray-300 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                 />
                 <div className="flex-1 min-w-0">
-                  <h3 className={`text-base font-medium ${task.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
+                  <h3
+                    className={`text-base font-semibold transition-all duration-300 ${
+                      task.completed
+                        ? 'line-through text-gray-400'
+                        : 'text-gray-900'
+                    }`}
+                  >
                     {task.title}
                   </h3>
                   {task.description && (
-                    <p className="mt-1 text-sm text-gray-500">{task.description}</p>
+                    <p className={`mt-1.5 text-sm ${
+                      task.completed ? 'text-gray-400' : 'text-gray-600'
+                    }`}>
+                      {task.description}
+                    </p>
                   )}
-                  <div className="mt-2 flex items-center text-xs text-gray-400">
-                    <svg className="w-4 h-4 mr-1" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    {new Date(task.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  <div className="mt-2.5 flex items-center gap-4">
+                    <span className={`text-xs ${
+                      task.completed ? 'text-green-600' : 'text-gray-400'
+                    }`}>
+                      📅 {new Date(task.created_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}
+                    </span>
+                    {task.completed && (
+                      <span className="badge-green">Completed</span>
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Link href={`/tasks/edit/${task.id}`} className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                    <svg className="w-5 h-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Link
+                    href={`/tasks/edit/${task.id}`}
+                    className="px-3 py-2 text-sm text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                    title="Edit task"
+                  >
+                    Edit
                   </Link>
-                  <button onClick={() => deleteTask(task.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                    <svg className="w-5 h-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                  <button
+                    onClick={() => deleteTask(task.id)}
+                    className="px-3 py-2 text-sm text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                    title="Delete task"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>

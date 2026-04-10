@@ -1,9 +1,18 @@
-# Feature Specification: AI-Powered Todo Chatbot
+# Feature Specification: AI-Powered Todo Chatbot [DEPRECATED - SUPERSEDED]
+
+**⚠️ DEPRECATED**: This spec has been superseded by **specs/003-ai-chatbot-mcp/spec.md**
 
 **Feature Branch**: `002-ai-chatbot`
 **Created**: 2026-02-14
-**Status**: Draft
-**Input**: User description: "Phase III: AI-Powered Todo Chatbot Project Description: Extend the Phase II full-stack web application with a natural-language conversational interface that manages the user's todo list via AI agent + MCP tools. Reuse existing FastAPI backend, Neon DB, JWT auth, and task CRUD logic. Target Audience: Users who prefer voice/text chat over UI buttons for task management. Focus: Implement full conversational CRUD for Basic Level features using OpenAI ChatKit (frontend) + OpenAI Agents SDK + Official MCP SDK (backend). Agent must call tools to add/list/update/complete/delete tasks based on natural language input. Key User Journeys: - Logged-in user opens chat interface → sends 'Add task buy groceries tomorrow' - AI confirms and adds task via add_task tool - User says 'Show my pending tasks' → agent calls list_tasks(status='pending') - User says 'Mark task 3 as done' → complete_task - Conversation persists across messages/sessions via DB - Handles errors gracefully (task not found, unauthorized, etc.) Requirements: - Stateless /api/{user_id}/chat endpoint (POST message → returns AI response + tool_calls) - MCP server exposing 5 tools: add_task, list_tasks, update_task, complete_task, delete_task (exact params from hackathon spec) - Conversation & Message models in DB for history - OpenAI ChatKit UI integration (domain allowlisted) - Reuse existing JWT verification - Agent behavior: confirm actions, handle multi-tool chains if needed Success Criteria: - Natural language commands for all 5 basic features work reliably - User isolation enforced (only own tasks visible/modifiable) - Conversations resume after refresh/server restart - Demo shows 8–10 example interactions (add, list filtered, update, complete, delete) - No hallucinated actions; always calls correct tool or asks for clarification Acceptance Criteria: (detail per tool + chat flow, similar to Phase II) Constraints: - 100% spec-driven: refine until Qwen Code generates correct code - Tech: OpenAI ChatKit (frontend), OpenAI Agents SDK, Official MCP SDK, existing FastAPI/SQLModel/Neon - No manual coding - Prepare for Phase IV Kubernetes (stateless design) Not Building in Phase III: - Advanced features (recurring, due dates, priorities) → Phase V - Voice input, Urdu support (bonuses) - Full event-driven/Kafka (Phase V)"
+**Status**: Superseded
+**Superseded By**: specs/003-ai-chatbot-mcp/spec.md (consolidated spec with Google Gemini API as AI provider)
+**Input**: User description: "Phase III: AI-Powered Todo Chatbot Project Description: Extend the Phase II full-stack web application with a natural-language conversational interface that manages the user's todo list via AI agent + MCP tools..."
+
+**Note**: This spec contains overlapping user stories with 003-ai-chatbot-mcp. For implementation, use **specs/003-ai-chatbot-mcp/spec.md** which includes:
+- Consolidated user stories (US1-US4)
+- Google Gemini API as the AI provider (chosen for Urdu multi-language support)
+- MCP integration details
+- Bonus features integration
 
 ## User Scenarios & Testing *(mandatory)*
 
