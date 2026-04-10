@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // No specific configuration needed for multiple lockfiles warning
-  // The warning is informational and doesn't affect functionality
+  // Fix cross-origin warning - allow requests from local network IP
+  allowedDevOrigins: ['localhost:3000', '172.21.176.1'],
 };
 
 module.exports = nextConfig;

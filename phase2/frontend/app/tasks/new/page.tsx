@@ -1,10 +1,15 @@
+/**
+ * Create Task Page
+ * [Task]: T053 [From]: specs/001-spec-refinement/tasks.md §Phase 5
+ */
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { tasksAPI } from '../../../lib/api';
 import Navbar from '../../../components/Navbar';
+import { tasksAPI } from '../../../lib/api';
 
 export default function CreateTaskPage() {
   const [title, setTitle] = useState('');
@@ -14,12 +19,12 @@ export default function CreateTaskPage() {
   const [userId, setUserId] = useState<string>('');
   const router = useRouter();
 
-  useEffect(() => {
+  useState(() => {
     const storedUserId = localStorage.getItem('user_id');
     if (storedUserId) {
       setUserId(storedUserId);
     }
-  }, []);
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,11 +38,11 @@ export default function CreateTaskPage() {
     }
 
     try {
-      const taskData = { 
-        title: title.trim(), 
-        description: description.trim() || undefined 
+      const taskData = {
+        title: title.trim(),
+        description: description.trim() || undefined
       };
-      
+
       await tasksAPI.createTask(userId, taskData);
       router.push('/tasks');
     } catch (err: any) {
@@ -48,31 +53,35 @@ export default function CreateTaskPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
       <Navbar />
       <div className="py-12">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6">
-            <Link href="/tasks" className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700">
-              <svg className="w-4 h-4 mr-1" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-              </svg>
-              Back to tasks
-            </Link>
-          </div>
+          {/* Back Link */}
+          <Link
+            href="/tasks"
+            className="inline-flex items-center text-sm text-gray-500 hover:text-indigo-600 transition-colors mb-6"
+          >
+            ← Back to tasks
+          </Link>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-6">Create New Task</h1>
+          {/* Form Card */}
+          <div className="glass-card p-8">
+            <div className="mb-6">
+              <h1 className="text-2xl font-bold text-gray-900 mb-1">Create New Task</h1>
+              <p className="text-sm text-gray-500">Add a new task to your list</p>
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                  <p className="text-sm text-red-800">{error}</p>
+                <div className="bg-red-50 border border-red-100 rounded-xl p-4">
+                  <p className="text-sm font-medium text-red-900">Error</p>
+                  <p className="text-sm text-red-700 mt-1">{error}</p>
                 </div>
               )}
 
               <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="title" className="block text-sm font-semibold text-gray-700 mb-2">
                   Title <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -80,35 +89,45 @@ export default function CreateTaskPage() {
                   id="title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="input-premium"
                   placeholder="What do you need to do?"
                   maxLength={200}
                   required
                 />
-                <p className="mt-2 text-sm text-gray-500">{title.length}/200 characters</p>
+                <div className="mt-2 flex items-center justify-between">
+                  <p className="text-xs text-gray-500">Give your task a clear and descriptive title</p>
+                  <span className={`text-xs font-medium ${title.length > 180 ? 'text-amber-600' : 'text-gray-400'}`}>
+                    {title.length}/200
+                  </span>
+                </div>
               </div>
 
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="description" className="block text-sm font-semibold text-gray-700 mb-2">
                   Description
                 </label>
                 <textarea
                   id="description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="input-premium min-h-[120px] resize-y"
                   placeholder="Add more details (optional)"
-                  rows={4}
                   maxLength={1000}
-                ></textarea>
-                <p className="mt-2 text-sm text-gray-500">{description.length}/1000 characters</p>
+                  rows={4}
+                />
+                <div className="mt-2 flex items-center justify-between">
+                  <p className="text-xs text-gray-500">Provide additional context or details</p>
+                  <span className={`text-xs font-medium ${description.length > 900 ? 'text-amber-600' : 'text-gray-400'}`}>
+                    {description.length}/1000
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 pt-4">
+              <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed min-w-[140px]"
                 >
                   {loading ? 'Creating...' : 'Create Task'}
                 </button>

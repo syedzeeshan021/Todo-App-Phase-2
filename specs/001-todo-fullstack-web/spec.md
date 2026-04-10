@@ -115,7 +115,13 @@ As any user, I cannot access or modify another user's tasks, so that my personal
 - What happens when a user attempts to create a task without a title?
 - How does the system handle expired authentication tokens during task operations?
 - What occurs when a user attempts to update a task that no longer exists?
-- How does the system handle simultaneous updates to the same task by the same user?
+- **EC-001**: When multiple users or the same user attempts simultaneous updates to the same task:
+  - **Last-Write-Wins**: The last successfully processed update takes precedence at the database level
+  - **Optimistic Locking**: Backend MUST use timestamp-based optimistic locking (updated_at field)
+  - **Conflict Detection**: If update timestamp is older than current record, backend returns 409 Conflict with error message: "This task was modified by another request. Please refresh and try again."
+  - **User Notification**: Frontend MUST display inline error notification within 2 seconds of conflict detection
+  - **Notification Mechanism**: Toast notification (top-right corner) with message: "Task was updated elsewhere. Your changes were not saved. [Refresh] [Discard]"
+  - **Auto-Refresh Option**: User can click "Refresh" to fetch latest task data and re-apply changes manually
 - How does the system handle concurrent updates to the same task by the same user? (The last update should take precedence with appropriate user notification)
 - What happens when multiple users attempt to access the same resource simultaneously?
 - How does the system handle network interruptions during task operations?
@@ -125,7 +131,15 @@ As any user, I cannot access or modify another user's tasks, so that my personal
 ### Functional Requirements
 
 - **FR-001**: System MUST allow users to register with email and password (password must be minimum 8 characters with at least one uppercase, one lowercase, one number, and one special character)
-- **FR-002**: System MUST authenticate users via login credentials and issue JWT tokens
+- **FR-002**: System MUST authenticate users via login credentials and manage JWT tokens with the following specifications:
+  - **Token Structure**: JWT tokens MUST contain user_id, email, and expiration timestamp (exp claim)
+  - **Token Expiration**: Access tokens MUST expire after 7 days (168 hours) from issuance
+  - **Token Verification**: Every protected API endpoint MUST verify token validity and expiration before processing requests
+  - **Token Storage**: Frontend MUST store tokens securely (httpOnly cookies preferred, or secure localStorage with XSS protection)
+  - **Sliding Window Refresh**: System MUST implement automatic token refresh when remaining lifetime < 24 hours
+    - **Refresh Endpoint**: POST /api/auth/refresh accepts valid token and returns new token with extended expiration
+    - **Frontend Handling**: Frontend MUST check token expiration before each API call and trigger refresh if needed
+  - **Logout**: System MUST invalidate tokens on logout (frontend clears stored tokens, backend optionally blacklists)
 - **FR-002.1**: System MUST validate password strength according to specified requirements before registration
 - **FR-003**: Users MUST be able to create new tasks with a required title (1-200 characters) and optional description (max 1000 characters)
 - **FR-004**: System MUST persist user tasks in a database with user ownership
@@ -137,23 +151,40 @@ As any user, I cannot access or modify another user's tasks, so that my personal
 - **FR-010**: System MUST return 401 Unauthorized for requests with invalid/missing tokens
 - **FR-011**: System MUST return 404 Not Found for requests to access non-existent resources
 - **FR-012**: System MUST prevent users from accessing or modifying other users' tasks
-- **FR-013**: System MUST provide responsive UI that works on mobile and desktop devices
+- **FR-013**: System MUST provide responsive UI that works on mobile and desktop devices (passes Google Mobile-Friendly Test; supports 320px-1920px viewport; WCAG 2.1 AA)
 - **FR-014**: System MUST validate task data according to specified constraints (title length, description length)
+- **FR-015**: All code files MUST include comments linking to Task IDs, Specify sections, and Plan sections (e.g., `[Task]: T-001 [From]: spec.md §2.1 [Plan]: plan.md §3.2`)
 
 ### Key Entities
 
-- **User**: Represents a registered user with unique email, authentication credentials, and personal task list
-- **Task**: Represents a todo item with title, description, completion status, timestamps, and ownership relationship to a User
+- **User**: Represents a registered user with unique email (must match RFC 5322 format), authentication credentials, and personal task list
+- **Task**: Represents a todo item with title (1-200 characters), description (0-1000 characters), completion status, timestamps (created_at, updated_at), and ownership relationship to a User
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Users can complete account registration and login within 2 minutes
+- **SC-001**: Users can complete account registration and login flows within specified time limits:
+  - **Registration Flow**: New users can complete account registration in under 2 minutes, measured from landing on signup page to seeing confirmation message
+    - **Includes**: Email entry, password entry, password confirmation, form submission, server processing, success message display
+    - **Excludes**: Email verification (not required for initial login), password reset flows
+    - **Measurement**: 95th percentile of user completion times under normal load (<100 concurrent users)
+  - **Login Flow**: Registered users can complete login in under 30 seconds, measured from landing on signin page to redirection to task dashboard
+    - **Includes**: Email entry, password entry, form submission, authentication, token storage, dashboard load
+    - **Excludes**: Password reset flows, account recovery
+    - **Measurement**: 95th percentile of user completion times under normal load (<100 concurrent users)
+  - **Usability Validation**: Conduct usability testing with 10+ participants to verify timing criteria are achievable
 - **SC-002**: All 5 Basic Level features (Add, View, Update, Mark Complete, Delete) are fully functional in the web app
 - **SC-003**: Authentication works properly: Users can sign up/sign in; invalid tokens return 401; users see only their tasks
-- **SC-004**: API responses complete in under 200ms for all basic CRUD operations
-- **SC-005**: Frontend is responsive and accessible, working on both mobile and desktop browsers
+- **SC-004**: API responses complete in under 200ms for all basic CRUD operations (p95 percentile under normal load <100 concurrent users)
+- **SC-005**: Frontend is responsive and accessible, working on both mobile and desktop browsers (WCAG 2.1 AA compliance with automated axe-core + manual keyboard audit)
 - **SC-006**: Data validation prevents invalid inputs (title required 1-200 chars, description max 1000 chars)
 - **SC-007**: Multi-user isolation is enforced: Users cannot access or modify other users' tasks
 - **SC-008**: The application is deployable to Vercel with a working demo available
+- **SC-009**: Database queries for task operations MUST complete in under 50ms at p95 percentile (database-level, excluding network latency)
+  - **Measurement**: 95th percentile of query execution times under normal load (<100 concurrent users)
+  - **Indexes Required**:
+    - Index on `tasks.user_id` for user isolation queries
+    - Index on `tasks.completed` for status filtering
+    - Composite index on `tasks(user_id, completed)` for filtered user queries
+  - **Verification**: Database query logging and performance monitoring must confirm index usage and query times

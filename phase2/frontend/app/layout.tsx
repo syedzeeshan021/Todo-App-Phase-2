@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import './globals.css';
 import { Inter } from 'next/font/google';
+import ToastContainer from '../components/Toast';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -17,6 +18,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+        {/* Toast notifications container (T020) */}
+        <ToastContainer />
         {children}
       </body>
     </html>

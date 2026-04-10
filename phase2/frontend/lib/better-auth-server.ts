@@ -1,16 +1,28 @@
-import { betterAuth } from 'better-auth';
+// lib/better-auth-server.ts
+// Note: This file requires the 'better-auth' package
+// Install with: npm install better-auth
+// For now, this is a placeholder
 
-// Initialize Better Auth server with JWT configuration
-export const auth = betterAuth({
-  database: {
-    provider: 'postgresql', // Using PostgreSQL as specified in the project requirements
-    url: process.env.DATABASE_URL || '',
-  },
-  secret: process.env.BETTER_AUTH_SECRET || 'Yr2MP8dR9wDuzHnIF0kgPxAfBawCg9Jq',
-  // Enable JWT plugin to issue JWT tokens that the backend can verify
-  jwt: {
-    expiresIn: '7d', // Token expires in 7 days
-  },
-  // Configure the base URL for the auth endpoints
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || 'http://localhost:8000',
-});
+// import { betterAuth } from 'better-auth';
+
+// Placeholder auth object
+export const auth = {
+  // Placeholder methods
+  toNextJsHandler: () => ({
+    GET: () => Response.json({ message: 'better-auth not installed' }),
+    POST: () => Response.json({ message: 'better-auth not installed' }),
+  })
+};
+
+// When better-auth is installed, use:
+// export const auth = betterAuth({
+//   database: {
+//     provider: 'postgresql',
+//     url: process.env.DATABASE_URL || '',
+//   },
+//   secret: process.env.BETTER_AUTH_SECRET || 'your-secret',
+//   jwt: {
+//     expiresIn: '7d',
+//   },
+//   baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || 'http://localhost:8000',
+// });
